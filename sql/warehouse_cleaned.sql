@@ -11,7 +11,7 @@ FROM warehouse.fact_trips;
 
 
 ALTER TABLE warehouse.fact_trips_cleaned
-ADD COLUMN data_quality_flag VARCHAR(100);
+ADD COLUMN data_quality_flag TEXT;
 
 
 UPDATE warehouse.fact_trips_cleaned

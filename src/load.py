@@ -27,31 +27,55 @@ connection_url = URL.create(
 engine = create_engine(connection_url)
 
 
-# Load data into PostgreSQL
+# Load raw data into PostgreSQL
 def load_data(df):
 
     total_rows = len(df)
     batch_size = 10000
 
+    if total_rows == 0:
+        raise ValueError("No records available to load.")
+
     print("\nStarting data load...")
 
-    for start in range(0, total_rows, batch_size):
+    with engine.begin() as connection:
 
-        batch = df.iloc[start:start + batch_size]
+        for start in range(0, total_rows, batch_size):
 
-        batch.to_sql(
-            name="yellow_taxi_trips",
-            con=engine,
+            batch = df.iloc[start:start + batch_size]
+
+            batch.to_sql(
+                name="yellow_taxi_trips",
+                con=connection,
+                schema="raw",
+                if_exists="replace" if start == 0 else "append",
+                index=False
+            )
+
+            loaded_rows = min(start + batch_size, total_rows)
+
+            print(f"Loaded {loaded_rows:,} / {total_rows:,} rows")
+
+    print("\nData loading completed successfully!")
+
+
+# Load taxizone lookup data into PostgreSQL
+def load_zone_lookup(df):
+
+    if df.empty:
+        raise ValueError("Taxi zone lookup is empty.")
+
+    with engine.begin() as connection:
+
+        df.to_sql(
+            name="taxi_zone_lookup",
+            con=connection,
             schema="raw",
-            if_exists="replace" if start == 0 else "append",
+            if_exists="replace",
             index=False
         )
 
-        loaded_rows = min(start + batch_size, total_rows)
-
-        print(f"Loaded {loaded_rows:,} / {total_rows:,} rows")
-
-    print("\nData loading completed successfully!")
+    print("Taxi zone lookup loaded successfully!")
 
 
 # Main execution

@@ -3,10 +3,12 @@
 
 SELECT
     'Empty warehouse' AS check_name,
-    COUNT(*) AS issue_count,
+    CASE
+        WHEN COUNT(*) = 0 THEN 1
+        ELSE 0
+    END AS issue_count,
     'ERROR' AS severity
 FROM warehouse.fact_trips
-HAVING COUNT(*) = 0
 
 UNION ALL
 

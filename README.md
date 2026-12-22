@@ -1,83 +1,222 @@
-# NYC Yellow Taxi Data Pipeline
-## About the project
+# NYC Yellow Taxi Data Engineering Pipeline
 
-This project is a data pipeline built using NYC Yellow Taxi trip data from January 2025.
+## Project Overview
 
-The goal was to take raw taxi trip data, clean and organise it, and load it into a PostgreSQL database where it can be used more easily.
+An end-to-end data engineering project that processes NYC Yellow Taxi trip records using Python, PostgreSQL and SQL.
 
-I built this project to get hands-on experience with data engineering, particularly working with Python, SQL, data pipelines and data warehouse design.
+The project implements an ELT (Extract, Load, Transform) pipeline that ingests raw transportation data, applies data cleaning and transformation rules, builds a dimensional data warehouse and performs automated data quality checks.
 
-## What the pipeline does
+I built this project to develop practical data engineering skills and understand how raw datasets can be transformed into structured, analytics-ready data.
 
-The pipeline follows a few main steps:
+## Pipeline Performance
 
-1. **Extract:** Reads the original taxi trip data from a Parquet file using Python.
-2. **Load:** Loads the data into a PostgreSQL database.
-3. **Staging:** Creates a staging table and handles some basic data cleaning.
-4. **Warehouse:** Builds dimension tables and a fact table to organise the data into a star schema.
-5. **Data quality:** Runs automated checks to identify issues such as negative fares, duplicate trip keys and unusual trip amounts.
-6. **Validation:** Checks that the warehouse tables have been populated.
-7. **Monitoring:** Tracks basic information about each pipeline run, including execution time, records processed and whether the run succeeded or failed.
+The pipeline was successfully tested using January 2025 NYC Yellow Taxi trip data.
 
-## Tech Stack
+| Metric                         |       Result |
+| ------------------------------ | -----------: |
+| Raw records processed          |    3,475,226 |
+| Warehouse trip records         |    2,935,071 |
+| Records retained               |       84.46% |
+| Taxi zone records ingested     |          265 |
+| Execution time                 | 9.03 minutes |
+| Critical quality checks passed |          3/3 |
+| Warehouse tables validated     |          7/7 |
+| Pipeline status                |      SUCCESS |
 
-- Python
-- PostgreSQL
-- SQL
-- Pandas
-- SQLAlchemy
-- Parquet
-- Git and GitHub
+## Pipeline Architecture
 
-## Project structure
+The pipeline follows an ELT architecture, where raw data is loaded into PostgreSQL before SQL-based transformations are performed.
 
-```text
+[View Pipeline Architecture Diagram](docs/pipeline_architecture.md)
+
+## Technology Stack
+
+| Technology   | Purpose                                         |
+| ------------ | ----------------------------------------------- |
+| Python       | Data ingestion and pipeline orchestration       |
+| Pandas       | Data extraction and processing                  |
+| PostgreSQL   | Database and data warehouse                     |
+| SQL          | Data transformation and quality validation      |
+| SQLAlchemy   | Database connectivity and transactional loading |
+| Parquet      | Source trip data format                         |
+| CSV          | Taxi zone reference data                        |
+| Git & GitHub | Version control                                 |
+
+## Key Features
+
+- Automated database schema creation.
+- Parquet and CSV data ingestion.
+- Transactional batch loading in batches of 10,000 trip records.
+- SQL-based data cleaning and deduplication.
+- Dimensional data warehouse using a star schema.
+- Automated data quality checks and anomaly flagging.
+- Warehouse table validation.
+- Pipeline execution monitoring and runtime reporting.
+- Environment-based database configuration.
+
+## Data Warehouse Design
+
+The warehouse uses a star schema consisting of one central fact table and five dimension tables.
+
+**Fact table:**
+
+- fact_trips
+
+**Dimension tables:**
+
+- dim_date
+- dim_vendor
+- dim_ratecode
+- dim_payment_type
+- dim_location
+
+The date and location dimensions are role-playing dimensions, supporting both pickup and dropoff analysis.
+
+An additional fact table, `fact_trips_cleaned`, preserves warehouse trip records while flagging potential data quality issues.
+
+[View Star Schema Diagram](docs/star_schema.md)
+
+## Automated Data Quality Checks
+
+The pipeline distinguishes between critical errors and non-critical warnings.
+
+| Quality Check          | Issues Detected | Status |
+| ---------------------- | --------------: | ------ |
+| Empty warehouse        |               0 | PASS   |
+| Duplicate trip keys    |               0 | PASS   |
+| Null fares             |               0 | PASS   |
+| Negative fares         |          59,296 | REVIEW |
+| Negative total amounts |          59,616 | REVIEW |
+| Zero trip durations    |           1,826 | REVIEW |
+| Extreme total amounts  |               3 | REVIEW |
+
+Critical errors cause the pipeline to fail, while warnings identify records requiring further investigation.
+
+Individual records may trigger multiple quality warnings.
+
+## Project Structure
+
+```
 nyc-yellow-taxi-pipeline/
-│
-├── sql/
-│   ├── quality/
-│   │   ├── automated_checks.sql
-│   │   └── automated_validation.sql
-│   │
-│   ├── staging.sql
-│   ├── warehouse.sql
-│   └── warehouse_cleaned.sql
-│
+├── docs/
+│   ├── pipeline_architecture.md
+│   └── star_schema.md
 ├── src/
 │   ├── extract.py
 │   ├── load.py
 │   └── run_pipeline.py
-│
+├── sql/
+│   ├── setup.sql
+│   ├── staging.sql
+│   ├── warehouse.sql
+│   ├── warehouse_cleaned.sql
+│   └── quality/
+│       ├── automated_checks.sql
+│       └── automated_validation.sql
+├── .env.example
 ├── .gitignore
-├── README.md
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
+## Data Source
 
-## Running the project
+The datasets are publicly available from the NYC Taxi and Limousine Commission (TLC).
 
-To run the pipeline locally:
+[NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
 
-1. Clone the repository.
-2. Install the required Python packages.
-3. Create a `.env` file with your PostgreSQL database connection details.
-4. Make sure PostgreSQL is running and the required database and schemas are available.
-5. Run the pipeline:
+Download the following files and place them inside a `data/` directory in the project root:
+
+- `yellow_tripdata_2025-01.parquet`
+- `taxi_zone_lookup.csv`
+
+Source datasets are excluded from version control.
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sirmint1/nyc-yellow-taxi-pipeline.git
+cd nyc-yellow-taxi-pipeline
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure PostgreSQL
+
+Ensure PostgreSQL is installed and running.
+
+Create a database and ensure your database user has the necessary permissions to create schemas and tables.
+
+Create a `.env` file using `.env.example` as a template.
+
+```dotenv
+DB_USER=your_username
+DB_PASSWORD=your_password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=your_database
+```
+
+Replace the placeholders in your local `.env` file with your database credentials.
+
+### 5. Download the source datasets
+
+Place both required datasets inside the local `data/` directory.
+
+### 6. Run the pipeline
 
 ```bash
 python src/run_pipeline.py
 ```
 
-The pipeline will then extract the data, load it into PostgreSQL, build the warehouse and run the automated checks.
+The pipeline automatically creates the required schemas, ingests the datasets, builds the warehouse and executes data quality checks.
 
-## What I learned
+The current implementation uses a full-refresh loading strategy and rebuilds the relevant pipeline tables on each run.
 
-Building this project helped me get a better understanding of how data moves through a pipeline, how Python and SQL work together, and how raw data can be organised into a warehouse.
+## Skills Developed
 
-It also gave me practical experience dealing with data quality issues and making sure the pipeline produces the expected results.
+Through this project, I developed practical experience in:
 
-## Future improvements
+- End-to-end data pipeline development.
+- ELT architecture.
+- Python and SQL integration.
+- Relational database design.
+- Dimensional modelling and star schemas.
+- Data cleaning and transformation.
+- Transaction management.
+- Automated data quality validation.
+- Pipeline monitoring and error handling.
+- Git-based version control.
 
-- Deploying the pipeline using a cloud platform such as AWS.
-- Exploring workflow orchestration tools such as Apache Airflow.
-- Improving pipeline monitoring and reliability.
+## Future Improvements
+
+- Parameterised ingestion for multiple months.
+- Automated source data downloads.
+- Incremental data loading.
+- Pipeline scheduling and orchestration using Apache Airflow.
+- Cloud deployment using AWS.
+- Persistent logging and monitoring.
+
+## Author
+
+Tate M.
+
+[GitHub Profile](https://github.com/sirmint1)

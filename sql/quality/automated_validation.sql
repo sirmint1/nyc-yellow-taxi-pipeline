@@ -29,4 +29,10 @@ FROM warehouse.dim_payment_type
 UNION ALL
 
 SELECT 'Dim location', COUNT(*)
-FROM warehouse.dim_location;
+FROM warehouse.dim_location
+
+UNION ALL
+
+SELECT 'Fact trips cleaned', COUNT(*)
+FROM warehouse.fact_trips_cleaned;
+

@@ -3,8 +3,8 @@ from datetime import datetime
 
 from pathlib import Path
 
-from load import load_data, engine
-from extract import extract_data
+from load import load_data, load_zone_lookup, engine
+from extract import extract_data, extract_zone_lookup
 
 
 # Locate project directory
@@ -125,17 +125,25 @@ def main():
     start_time = time.perf_counter()
     start_datetime = datetime.now()
     status = "SUCCESS"
-    records_loaded = 0
+    records_extracted = 0
 
     try:
         print("\n========== PIPELINE STARTED ==========")
+
+        # Create required database schemas
+        print("\nSTEP 0: Setting up database schemas")
+        execute_sql_file(project_root / "sql" / "setup.sql")
 
         # Extract and load raw data
         print("\nSTEP 1: Loading taxi trip data")
 
         df = extract_data()
-        records_loaded = len(df)
+        records_extracted = len(df)
         load_data(df)
+
+        # Extract and load taxi zone reference data
+        zone_df = extract_zone_lookup()
+        load_zone_lookup(zone_df)
 
         # Build staging table
         print("\nSTEP 2: Building staging table")
@@ -151,8 +159,6 @@ def main():
         print("\nSTEP 4: Building cleaned warehouse")
 
         execute_sql_file(project_root / "sql" / "warehouse_cleaned.sql")
-
-        print("\n========== PIPELINE COMPLETED ==========")
         
         # Run automated data quality checks
         print("\nSTEP 5: Running data quality checks")
@@ -163,6 +169,8 @@ def main():
         print("\nSTEP 6: Running warehouse validation")
 
         run_validation()
+
+        print("\n========== PIPELINE COMPLETED ==========")
 
     except Exception as error:
         print("\n========== PIPELINE FAILED ==========")
@@ -178,7 +186,7 @@ def main():
         print(f"Start time: {start_datetime}")
         print(f"End time: {end_datetime}")
         print(f"Duration: {duration/60:.2f} minutes")
-        print(f"Records processed: {records_loaded:,}")
+        print(f"Records processed: {records_extracted:,}")
         print(f"Pipeline status: {status}")
 
         engine.dispose()

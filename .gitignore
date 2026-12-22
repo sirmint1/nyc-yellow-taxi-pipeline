@@ -3,8 +3,13 @@
 
 # Project documentation and dependencies
 !/.gitignore
+!/.env.example
 !/README.md
 !/requirements.txt
+
+!/docs/
+!/docs/pipeline_architecture.md
+!/docs/star_schema.md
 
 # Python pipeline
 !/src/
@@ -14,6 +19,7 @@
 
 # SQL database and warehouse scripts
 !/sql/
+!/sql/setup.sql
 !/sql/staging.sql
 !/sql/warehouse.sql
 !/sql/warehouse_cleaned.sql
@@ -22,3 +28,6 @@
 !/sql/quality/
 !/sql/quality/automated_checks.sql
 !/sql/quality/automated_validation.sql
+
+
+
