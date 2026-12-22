@@ -1,0 +1,24 @@
+# Ignore everything by default
+*
+
+# Project documentation and dependencies
+!/.gitignore
+!/README.md
+!/requirements.txt
+
+# Python pipeline
+!/src/
+!/src/extract.py
+!/src/load.py
+!/src/run_pipeline.py
+
+# SQL database and warehouse scripts
+!/sql/
+!/sql/staging.sql
+!/sql/warehouse.sql
+!/sql/warehouse_cleaned.sql
+
+# Automated data quality and validation
+!/sql/quality/
+!/sql/quality/automated_checks.sql
+!/sql/quality/automated_validation.sql
