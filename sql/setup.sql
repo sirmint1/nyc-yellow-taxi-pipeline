@@ -1,4 +1,4 @@
--- Create required database schemas
+-- create required database schemas
 
 CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS staging;

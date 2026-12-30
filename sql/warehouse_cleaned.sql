@@ -1,14 +1,11 @@
--- ============================================
--- NYC Yellow Taxi Data
--- Warehouse Cleaning: Further transformations and data quality flags
--- ============================================
+-- warehouse_cleaned.sql
+-- clean data warehouse: further transformations and data quality flags
 
 DROP TABLE IF EXISTS warehouse.fact_trips_cleaned;
-
 CREATE TABLE warehouse.fact_trips_cleaned AS
+
 SELECT *
 FROM warehouse.fact_trips;
-
 
 ALTER TABLE warehouse.fact_trips_cleaned
 ADD COLUMN data_quality_flag TEXT;
@@ -17,7 +14,6 @@ ADD COLUMN data_quality_flag TEXT;
 UPDATE warehouse.fact_trips_cleaned
 SET data_quality_flag = 'Negative fare'
 WHERE fare_amount < 0;
-
 
 UPDATE warehouse.fact_trips_cleaned
 SET data_quality_flag =

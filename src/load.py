@@ -1,10 +1,10 @@
 
-import os
+import os #os module for environment variables
 from pathlib import Path
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy.engine import URL
+from dotenv import load_dotenv #load environment variables from .env file
+from sqlalchemy import create_engine #lib for database connection
+from sqlalchemy.engine import URL #lib for database connection
 
 from extract import extract_data
 
@@ -80,12 +80,12 @@ def load_zone_lookup(df):
 
 # Main execution
 def main():
-    try:
+    try: #attempt to execute code, 
         df = extract_data()
         load_data(df)
 
-    finally:
-        engine.dispose()
+    finally: #regardless of whether the operation succeeds or fails, execute this cleanup code
+        engine.dispose() #stop the connection, release resources
 
 
 if __name__ == "__main__":

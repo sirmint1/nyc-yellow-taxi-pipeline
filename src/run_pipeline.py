@@ -38,22 +38,18 @@ def execute_sql_file(file_path):
         cursor.close()
         connection.close()
 
+
+
 # Run data quality checks
 def run_quality_checks():
-
-    print("\n========== DATA QUALITY REPORT ==========")
+    print("\nRunning data quality checks...")
 
     sql_file = project_root / "sql" / "quality" / "automated_checks.sql"
-
     sql_script = sql_file.read_text(encoding="utf-8").strip()
 
-    connection = engine.raw_connection()
+    with engine.connect() as connection:
 
-    try:
-        cursor = connection.cursor()
-        cursor.execute(sql_script)
-
-        results = cursor.fetchall()
+        results = connection.exec_driver_sql(sql_script).fetchall()
 
         failed_checks = []
 
@@ -69,53 +65,35 @@ def run_quality_checks():
             else:
                 status = "PASS"
 
-            print(
-                f"{check_name}: {issue_count:,} issues | "
-                f"{severity} | {status}"
-            )
+            print(f"{check_name}: {issue_count:,} issues | {severity} | {status}")
 
         if failed_checks:
-            raise ValueError(
-                f"Critical data quality failures: {failed_checks}"
-            )
+            raise ValueError(f"Critical quality failures: {failed_checks}")
 
-        print("\nAll critical quality checks passed!")
+    print("All critical quality checks passed!")
 
-    finally:
-        cursor.close()
-        connection.close()
+
 
     
 def run_validation():
-
-    print("\n========== WAREHOUSE VALIDATION ==========")
-
+    print("\nValidating warehouse tables...")
+    
     sql_file = project_root / "sql" / "quality" / "automated_validation.sql"
 
-    sql_script = sql_file.read_text(encoding="utf-8").strip()
+    sql_script = sql_file.read_text()
 
-    connection = engine.raw_connection()
+    with engine.connect() as connection:
 
-    try:
-        cursor = connection.cursor()
-        cursor.execute(sql_script)
-
-        results = cursor.fetchall()
+        results = connection.exec_driver_sql(sql_script).fetchall()
 
         for table_name, total_rows in results:
+
             print(f"{table_name}: {total_rows:,} rows")
 
             if total_rows == 0:
-                raise ValueError(
-                    f"Validation failed: {table_name} is empty!"
-                )
+                raise ValueError(f"{table_name} is empty!")
 
-        print("\nWarehouse validation completed successfully!")
-
-    finally:
-        cursor.close()
-        connection.close()
-
+    print("Warehouse validation successful!")
 
 
 
@@ -123,72 +101,33 @@ def run_validation():
 def main():
 
     start_time = time.perf_counter()
-    start_datetime = datetime.now()
-    status = "SUCCESS"
-    records_extracted = 0
 
     try:
-        print("\n========== PIPELINE STARTED ==========")
+        print("Pipeline started")
 
-        # Create required database schemas
-        print("\nSTEP 0: Setting up database schemas")
+        # Setup
         execute_sql_file(project_root / "sql" / "setup.sql")
 
-        # Extract and load raw data
-        print("\nSTEP 1: Loading taxi trip data")
-
+        # Extract and load
         df = extract_data()
-        records_extracted = len(df)
         load_data(df)
 
-        # Extract and load taxi zone reference data
         zone_df = extract_zone_lookup()
         load_zone_lookup(zone_df)
 
-        # Build staging table
-        print("\nSTEP 2: Building staging table")
-
+        # Transform
         execute_sql_file(project_root / "sql" / "staging.sql")
-
-        # Build warehouse
-        print("\nSTEP 3: Building warehouse")
-
         execute_sql_file(project_root / "sql" / "warehouse.sql")
-
-        # Build cleaned fact table
-        print("\nSTEP 4: Building cleaned warehouse")
-
         execute_sql_file(project_root / "sql" / "warehouse_cleaned.sql")
-        
-        # Run automated data quality checks
-        print("\nSTEP 5: Running data quality checks")
 
+        # Validate
         run_quality_checks()
-
-        # Validate warehouse tables
-        print("\nSTEP 6: Running warehouse validation")
-
         run_validation()
 
-        print("\n========== PIPELINE COMPLETED ==========")
-
-    except Exception as error:
-        print("\n========== PIPELINE FAILED ==========")
-        status = "FAILED"
-        print(f"Error: {error}")
-        raise
+        print("Pipeline completed successfully!")
 
     finally:
-        end_datetime = datetime.now()
-        duration = time.perf_counter() - start_time
-
-        print("\n========== PIPELINE RUN SUMMARY ==========")
-        print(f"Start time: {start_datetime}")
-        print(f"End time: {end_datetime}")
-        print(f"Duration: {duration/60:.2f} minutes")
-        print(f"Records processed: {records_extracted:,}")
-        print(f"Pipeline status: {status}")
-
+        print(f"Duration: {(time.perf_counter() - start_time)/60:.2f} minutes")
         engine.dispose()
 
 

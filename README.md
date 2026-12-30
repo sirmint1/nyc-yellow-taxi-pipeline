@@ -17,7 +17,6 @@ The pipeline was successfully tested using January 2025 NYC Yellow Taxi trip dat
 | Raw records processed          |    3,475,226 |
 | Warehouse trip records         |    2,935,071 |
 | Records retained               |       84.46% |
-| Taxi zone records ingested     |          265 |
 | Execution time                 | 9.03 minutes |
 | Critical quality checks passed |          3/3 |
 | Warehouse tables validated     |          7/7 |

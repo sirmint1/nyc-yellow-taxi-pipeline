@@ -1,12 +1,7 @@
--- ============================================
--- NYC Yellow Taxi Data
--- Warehouse: Dimension Tables
--- ============================================
+-- warehouse.sql
+-- warehouse: dimension tables
 
--- Remove existing fact table first
 DROP TABLE IF EXISTS warehouse.fact_trips;
-
--- Remove existing dimension tables
 DROP TABLE IF EXISTS warehouse.dim_date;
 DROP TABLE IF EXISTS warehouse.dim_vendor;
 DROP TABLE IF EXISTS warehouse.dim_ratecode;
@@ -14,7 +9,7 @@ DROP TABLE IF EXISTS warehouse.dim_payment_type;
 DROP TABLE IF EXISTS warehouse.dim_location;
 
 
--- 1. DATE DIMENSION
+-- 1. Date dimension
 CREATE TABLE warehouse.dim_date (
     date_key INTEGER PRIMARY KEY,
     date_value DATE UNIQUE,
@@ -50,7 +45,7 @@ FROM (
 ) dates;
 
 
--- 2. VENDOR DIMENSION
+-- 2. Vendor dimension
 CREATE TABLE warehouse.dim_vendor (
     vendor_id INTEGER PRIMARY KEY
 );
@@ -61,7 +56,7 @@ FROM staging.yellow_taxi_trips
 WHERE "VendorID" IS NOT NULL;
 
 
--- 3. RATE CODE DIMENSION
+-- 3. Rate code dimension
 CREATE TABLE warehouse.dim_ratecode (
     ratecode_id INTEGER PRIMARY KEY
 );
@@ -72,7 +67,7 @@ FROM staging.yellow_taxi_trips
 WHERE "RatecodeID" IS NOT NULL;
 
 
--- 4. PAYMENT TYPE DIMENSION
+-- 4. Payment type dimension
 CREATE TABLE warehouse.dim_payment_type (
     payment_type INTEGER PRIMARY KEY
 );
@@ -83,7 +78,7 @@ FROM staging.yellow_taxi_trips
 WHERE payment_type IS NOT NULL;
 
 
--- 5. LOCATION DIMENSION
+-- 5. Location dimension
 CREATE TABLE warehouse.dim_location (
     location_id INTEGER PRIMARY KEY
 );
@@ -101,9 +96,7 @@ WHERE "DOLocationID" IS NOT NULL;
 
 
 
--- ============================================
--- ENRICH LOCATION DIMENSION
--- ============================================
+-- Enrich dimension location
 
 -- Add descriptive columns
 ALTER TABLE warehouse.dim_location
@@ -130,11 +123,8 @@ WHERE d.location_id = z."LocationID";
 
 
 
-
--- ============================================
--- NYC Yellow Taxi Data
--- Warehouse: Fact Table
--- ============================================
+-- ###
+-- Warehouse fact table
 
 -- Create fact table
 CREATE TABLE warehouse.fact_trips (
