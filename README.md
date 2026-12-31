@@ -216,6 +216,4 @@ Through this project, I developed practical experience in:
 
 ## Author
 
-Tate M.
-
-[GitHub Profile](https://github.com/sirmint1)
+Tate Maduku.
